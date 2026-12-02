@@ -358,11 +358,6 @@ footer {
       <strong>4F</strong>
     </div>
   </div>
-
-  <div class="panel">
-    <h2>Najbliższe zajęcia</h2>
-    <div id="nextLessons"></div>
-  </div>
 </section>
 
 <section id="grades" class="section">
@@ -486,7 +481,57 @@ const gradesData = {
   ],
 
   "Matematyka": [
-    { value: "6", type: "Praca na lekcji", date: "26.10.2026" }
+    { value: "6", type: "Praca na lekcji", date: "26.10.2026" },
+    { value: "2", type: "Sprawdzian", weight: 3, date: "16.11.2026" }
+  ],
+
+  "Język Angielski": [
+    { value: "4", type: "Kartkówka", date: "09.10.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "16.11.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "23.11.2026" }
+  ],
+
+  "Język Angielski w Budownictwie": [
+    { value: "6", type: "Kartkówka", date: "25.09.2026" }
+  ],
+
+  "Fizyka": [
+    { value: "4", type: "Kartkówka", date: "29.09.2026" },
+    { value: "3", type: "Praca na lekcji", date: "30.09.2026" },
+    { value: "2", type: "Kartkówka", weight: 2, date: "22.10.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "17.11.2026" }
+  ],
+
+  "Fizyka Techniczna": [
+    { value: "4", type: "Praca na lekcji", date: "05.10.2026" },
+    { value: "2", type: "Praca na lekcji", date: "12.10.2026" },
+    { value: "4-", type: "Praca na lekcji", date: "26.10.2026" }
+  ],
+
+  "Geografia": [
+    { value: "3", type: "Sprawdzian", date: "04.10.2026" },
+    { value: "3", type: "Kartkówka", date: "27.09.2026" },
+    { value: "3", type: "Praca na lekcji", weight: 1, date: "16.11.2026" }
+  ],
+
+  "Historia": [
+    { value: "3", type: "Sprawdzian", weight: 3, date: "25.10.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "04.11.2026" },
+    { value: "4", type: "Praca na lekcji", weight: 1, date: "29.09.2026" }
+  ],
+
+  "Język Niemiecki": [
+    { value: "3", type: "Kartkówka", weight: 2, date: "29.09.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "10.10.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "17.11.2026" }
+  ],
+
+  "Obsługa Systemów Energetyki Odnawialnej": [
+    { value: "3", type: "Odpowiedź ustna", date: "10.09.2026" },
+    { value: "4-", type: "Kartkówka", date: "17.09.2026" },
+    { value: "3", type: "Praca na lekcji", weight: 1, date: "20.10.2026" },
+    { value: "3", type: "Kartkówka", weight: 2, date: "02.11.2026" },
+    { value: "3", type: "Sprawdzian", weight: 3, date: "20.11.2026" }
   ],
 
   "Systemy Energii Odnawialnej": [
@@ -499,33 +544,8 @@ const gradesData = {
     { value: "5-", type: "Praca na lekcji", date: "06.10.2026" }
   ],
 
-  "Obsługa Systemów Energetyki Odnawialnej": [
-    { value: "3", type: "Odpowiedź ustna", date: "10.09.2026" },
-    { value: "4-", type: "Kartkówka", date: "17.09.2026" }
-  ],
-
-  "Język Angielski w Budownictwie": [
-    { value: "6", type: "Kartkówka", date: "25.09.2026" }
-  ],
-
-  "Język Angielski": [
-    { value: "4", type: "Kartkówka", date: "09.10.2026" }
-  ],
-
-  "Geografia": [
-    { value: "3", type: "Sprawdzian", date: "04.10.2026" },
-    { value: "3", type: "Kartkówka", date: "27.09.2026" }
-  ],
-
-  "Fizyka Techniczna": [
-    { value: "4", type: "Praca na lekcji", date: "05.10.2026" },
-    { value: "2", type: "Praca na lekcji", date: "12.10.2026" },
-    { value: "4-", type: "Praca na lekcji", date: "26.10.2026" }
-  ],
-
-  "Fizyka": [
-    { value: "4", type: "Kartkówka", date: "29.09.2026" },
-    { value: "3", type: "Praca na lekcji", date: "30.09.2026" }
+  "Umiejętności Rynkowe - przygotowanie do egzaminu G1": [
+    { value: "4", type: "Kartkówka", weight: 2, date: "24.10.2026" }
   ]
 };
 
@@ -535,6 +555,10 @@ const weights = {
   "Odpowiedź ustna": 1,
   "Praca na lekcji": 1
 };
+
+function gradeWeight(grade) {
+  return grade.weight ?? weights[grade.type] ?? 1;
+}
 
 const lessonSchedule = {
   "Poniedziałek": [
@@ -625,7 +649,7 @@ function subjectAverage(grades) {
   let weightSum = 0;
 
   grades.forEach(grade => {
-    const weight = weights[grade.type] || 1;
+    const weight = gradeWeight(grade);
     sum += gradeToNumber(grade.value) * weight;
     weightSum += weight;
   });
@@ -681,7 +705,7 @@ function renderGrades() {
 
         gradesBox.appendChild(box);
 
-        const weight = weights[grade.type] || 1;
+        const weight = gradeWeight(grade);
         totalSum += gradeToNumber(grade.value) * weight;
         totalWeights += weight;
       });
@@ -732,29 +756,6 @@ function renderSchedule() {
   });
 }
 
-function renderNextLessons() {
-  const container = document.getElementById("nextLessons");
-  container.innerHTML = "";
-
-  const lessons = lessonSchedule["Poniedziałek"].slice(0, 3);
-
-  lessons.forEach(([time, subject]) => {
-    const lesson = document.createElement("div");
-    lesson.className = "lesson";
-
-    const timeBox = document.createElement("span");
-    timeBox.className = "time";
-    timeBox.textContent = time;
-
-    const subjectBox = document.createElement("span");
-    subjectBox.textContent = subject;
-
-    lesson.appendChild(timeBox);
-    lesson.appendChild(subjectBox);
-    container.appendChild(lesson);
-  });
-}
-
 function renderTeachers() {
   const container = document.getElementById("teachersContainer");
   container.innerHTML = "";
@@ -790,7 +791,7 @@ function renderAttendance() {
   container.innerHTML = "";
 
   const startDate = new Date(2026, 8, 2);
-  const endDate = new Date(2026, 9, 21);
+  const endDate = new Date(2026, 11, 2);
 
   let totalLessons = 0;
 
@@ -837,8 +838,7 @@ function openGradeModal(subject, grade) {
   document.getElementById("modalSubject").textContent = subject;
   document.getElementById("modalGrade").textContent = grade.value;
   document.getElementById("modalType").textContent = grade.type;
-  document.getElementById("modalWeight").textContent =
-    weights[grade.type] || 1;
+  document.getElementById("modalWeight").textContent = gradeWeight(grade);
   document.getElementById("modalDate").textContent = grade.date;
   document.getElementById("modalTeacher").textContent =
     teachers[subject] || "Nie podano";
@@ -871,7 +871,6 @@ function showTab(id, button) {
 
 renderGrades();
 renderSchedule();
-renderNextLessons();
 renderTeachers();
 renderAttendance();
 </script>
